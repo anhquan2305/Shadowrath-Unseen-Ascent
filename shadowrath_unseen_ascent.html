@@ -1,0 +1,3448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadowrath: Unseen Ascent</title>
+
+<style>
+:root {
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #080d15;
+    color: #e8edf5;
+    font-family: Inter, system-ui, sans-serif;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#shell {
+    width: min(100%, 1120px);
+    padding: 8px;
+    position: relative;
+}
+
+#topbar {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5px 7px;
+    color: #cbd5e1;
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+
+#brand {
+    font-weight: 900;
+    color: #e7eaf0;
+    font-size: 14px;
+}
+
+#brand span {
+    color: #e2a95d;
+}
+
+#gameWrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    max-height: calc(100vh - 60px);
+    background: #101a24;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 70px #0009;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    cursor: crosshair;
+}
+
+#hud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.panel {
+    background: #0b1220d9;
+    border: 1px solid #64748b55;
+    border-radius: 8px;
+    padding: 8px 10px;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 4px 16px #0005;
+}
+
+#stats {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 190px;
+    font-size: 11px;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0;
+    color: #cbd5e1;
+}
+
+.track {
+    height: 6px;
+    background: #334155;
+    border-radius: 9px;
+    overflow: hidden;
+    margin-top: 3px;
+}
+
+.fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 9px;
+    transition: width .12s linear;
+}
+
+#hpFill {
+    background: #d45b68;
+}
+
+#cloakFill {
+    background: #6e9ed8;
+}
+
+#stepFill {
+    background: #b68ae7;
+}
+
+#objective {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    max-width: 245px;
+    text-align: right;
+    font-size: 11px;
+}
+
+#alertText {
+    font-weight: 900;
+    letter-spacing: .12em;
+}
+
+#alertText.hidden {
+    color: #77c99a;
+}
+
+#alertText.cautious {
+    color: #e5bd68;
+}
+
+#alertText.alert {
+    color: #f07868;
+}
+
+#bottom {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 10px;
+    color: #cbd5e1;
+}
+
+.key {
+    border: 1px solid #64748b;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 2px 5px;
+    color: #f8fafc;
+    background: #172233;
+}
+
+#mute {
+    pointer-events: auto;
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    border: 1px solid #64748b88;
+    background: #0b1220dd;
+    color: #e2e8f0;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+#overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #030712b8;
+    backdrop-filter: blur(4px);
+    pointer-events: auto;
+}
+
+#overlay.hidden {
+    display: none;
+}
+
+.card {
+    width: min(440px, 88%);
+    text-align: center;
+    padding: 26px 28px;
+    background: linear-gradient(
+        145deg,
+        #172334f5,
+        #0b1220f5
+    );
+    border: 1px solid #64748b88;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px #0009;
+}
+
+.card h1 {
+    font-size: 27px;
+    line-height: 1.1;
+    margin: 0 0 9px;
+    letter-spacing: .03em;
+}
+
+.card p {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 18px;
+}
+
+.card button {
+    border: 0;
+    border-radius: 8px;
+    background: #d49a52;
+    color: #111827;
+    font-weight: 900;
+    padding: 10px 18px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+.card button.secondary {
+    background: #26364a;
+    color: #e2e8f0;
+    border: 1px solid #64748b;
+}
+
+#toast {
+    position: absolute;
+    left: 50%;
+    top: 25%;
+    transform: translate(-50%, -50%);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: #f5d69c;
+    text-shadow: 0 2px 12px #000;
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+}
+
+#toast.show {
+    opacity: 1;
+}
+
+@media(max-width:650px) {
+    #stats {
+        width: 145px;
+        font-size: 9px;
+        left: 7px;
+        top: 7px;
+        padding: 6px;
+    }
+
+    #objective {
+        right: 7px;
+        top: 7px;
+        font-size: 9px;
+        max-width: 150px;
+        padding: 6px;
+    }
+
+    #bottom {
+        display: none;
+    }
+
+    #mute {
+        right: 7px;
+        bottom: 7px;
+    }
+
+    #topbar {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="shell">
+
+    <div id="topbar">
+        <div id="brand">
+            SHADOW<span>RATH</span> : UNSEEN ASCENT
+        </div>
+
+        <div>
+            STEALTH PROTOCOL //
+            <span id="levelName">THE SILENT COURTYARD</span>
+        </div>
+    </div>
+
+    <div id="gameWrap">
+
+        <canvas
+            id="game"
+            width="960"
+            height="540"
+            tabindex="0"
+            aria-label="Shadowrath stealth action game">
+        </canvas>
+
+        <div id="hud">
+
+            <div id="stats" class="panel">
+
+                <div class="row">
+                    <span>VITALITY</span>
+                    <b id="hpText">100 / 100</b>
+                </div>
+
+                <div class="track">
+                    <div class="fill" id="hpFill"></div>
+                </div>
+
+                <div class="row">
+                    <span>SHINOBI CLOAK</span>
+                    <b id="cloakText">READY</b>
+                </div>
+
+                <div class="track">
+                    <div class="fill" id="cloakFill"></div>
+                </div>
+
+                <div class="row">
+                    <span>SHADOW STEP</span>
+                    <b id="stepText">READY</b>
+                </div>
+
+                <div class="track">
+                    <div class="fill" id="stepFill"></div>
+                </div>
+
+            </div>
+
+            <div id="objective" class="panel">
+
+                <div style="color:#94a3b8;letter-spacing:.12em">
+                    OBJECTIVE
+                </div>
+
+                <b id="objectiveText">
+                    Eliminate the Commander
+                </b>
+
+                <div class="row" style="justify-content:flex-end;margin-top:7px">
+                    <span id="alertText" class="hidden">
+                        UNSEEN
+                    </span>
+                </div>
+
+            </div>
+
+            <div id="bottom">
+                <span><span class="key">WASD</span> MOVE</span>
+                <span><span class="key">J</span> STRIKE</span>
+                <span><span class="key">K</span> SHADOW STEP</span>
+                <span><span class="key">E</span> CLOAK</span>
+                <span><span class="key">R</span> RESET</span>
+            </div>
+
+            <button id="mute" type="button">
+                ♪ SOUND ON
+            </button>
+
+            <div id="toast"></div>
+
+            <div id="overlay">
+
+                <div class="card">
+
+                    <h1>SHADOWRATH</h1>
+
+                    <p>
+                        Move through the darkness.
+                        Read enemy sightlines.
+                        Strike from behind, chain your blinks,
+                        and silence the Commander.
+                    </p>
+
+                    <button id="startBtn">
+                        BEGIN ASCENT
+                    </button>
+
+                    <button class="secondary" id="helpBtn">
+                        HOW TO PLAY
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+(() => {
+
+"use strict";
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const W = canvas.width;
+const H = canvas.height;
+
+const $ = id => document.getElementById(id);
+
+const TAU = Math.PI * 2;
+
+const clamp = (v, a, b) =>
+    Math.max(a, Math.min(b, v));
+
+const dist = (a, b) =>
+    Math.hypot(a.x - b.x, a.y - b.y);
+
+const angleTo = (a, b) =>
+    Math.atan2(b.y - a.y, b.x - a.x);
+
+const normAngle = a =>
+    Math.atan2(Math.sin(a), Math.cos(a));
+
+const rand = (a, b) =>
+    a + Math.random() * (b - a);
+
+
+// ==================================================
+// LEVEL DATA
+// ==================================================
+
+const levels = [
+
+{
+    name: "THE SILENT COURTYARD",
+
+    player: {
+        x: 90,
+        y: 450
+    },
+
+    walls: [
+        [0,0,960,22],
+        [0,518,960,22],
+        [0,0,22,540],
+        [938,0,22,540],
+
+        [175,95,22,225],
+        [175,320,170,22],
+        [345,320,22,120],
+        [270,95,180,22],
+
+        [490,65,22,175],
+        [490,240,160,22],
+        [650,240,22,155],
+
+        [755,80,22,160],
+        [755,240,120,22],
+
+        [420,410,170,22],
+        [790,390,95,22]
+    ],
+
+    torches: [
+        {x:135,y:190,r:115},
+        {x:540,y:150,r:115},
+        {x:825,y:325,r:125}
+    ],
+
+    enemies: [
+
+        {
+            type:"sword",
+            x:265,
+            y:190,
+            route:[
+                [265,190],
+                [420,190],
+                [420,270],
+                [265,270]
+            ],
+            speed:52
+        },
+
+        {
+            type:"spearton",
+            x:590,
+            y:340,
+            route:[
+                [590,340],
+                [710,340],
+                [710,430],
+                [590,430]
+            ],
+            speed:36
+        },
+
+        {
+            type:"archidon",
+            x:825,
+            y:145,
+            route:[
+                [825,145],
+                [875,145],
+                [875,205],
+                [825,205]
+            ],
+            speed:25
+        },
+
+        {
+            type:"commander",
+            x:835,
+            y:455,
+            route:[
+                [835,455],
+                [875,455]
+            ],
+            speed:18
+        }
+
+    ],
+
+    goal: {
+        x:835,
+        y:455
+    }
+},
+
+{
+    name: "EMBER CITADEL",
+
+    player: {
+        x:65,
+        y:465
+    },
+
+    walls: [
+        [0,0,960,22],
+        [0,518,960,22],
+        [0,0,22,540],
+        [938,0,22,540],
+
+        [130,80,22,190],
+        [130,270,150,22],
+        [280,125,22,167],
+
+        [365,60,22,180],
+        [365,240,160,22],
+        [525,95,22,167],
+
+        [620,0,22,185],
+        [620,185,170,22],
+        [790,185,22,210],
+
+        [680,395,132,22],
+        [455,350,22,145],
+        [250,405,150,22],
+        [840,65,22,90]
+    ],
+
+    torches: [
+        {x:210,y:160,r:135},
+        {x:455,y:300,r:125},
+        {x:720,y:125,r:140},
+        {x:860,y:440,r:135}
+    ],
+
+    enemies: [
+
+        {
+            type:"sword",
+            x:230,
+            y:340,
+            route:[
+                [230,340],
+                [340,340],
+                [340,385],
+                [230,385]
+            ],
+            speed:57
+        },
+
+        {
+            type:"sword",
+            x:450,
+            y:120,
+            route:[
+                [450,120],
+                [570,120],
+                [570,165],
+                [450,165]
+            ],
+            speed:62
+        },
+
+        {
+            type:"spearton",
+            x:700,
+            y:285,
+            route:[
+                [700,285],
+                [760,285],
+                [760,365],
+                [700,365]
+            ],
+            speed:42
+        },
+
+        {
+            type:"archidon",
+            x:845,
+            y:270,
+            route:[
+                [845,270],
+                [890,270],
+                [890,340],
+                [845,340]
+            ],
+            speed:31
+        },
+
+        {
+            type:"commander",
+            x:865,
+            y:455,
+            route:[
+                [865,455],
+                [890,455]
+            ],
+            speed:20
+        }
+
+    ],
+
+    goal: {
+        x:865,
+        y:455
+    }
+}
+
+];
+
+
+// ==================================================
+// GAME STATE
+// ==================================================
+
+let levelIndex = 0;
+
+let world = null;
+
+let last = 0;
+
+let running = false;
+
+let paused = false;
+
+let gameState = "intro";
+
+let keys = new Set();
+
+let mouse = {
+    x:480,
+    y:270,
+    down:false,
+    moved:false
+};
+
+let particles = [];
+
+let trails = [];
+
+let projectiles = [];
+
+let hitStop = 0;
+
+let shake = 0;
+
+let toastTimer = 0;
+
+let audioCtx = null;
+
+let muted = false;
+
+let lastFootstep = 0;
+
+
+const player = {
+
+    x:90,
+    y:450,
+
+    r:11,
+
+    hp:100,
+    maxHp:100,
+
+    face:-Math.PI/2,
+
+    speed:155,
+
+    attackCd:0,
+    attackAnim:0,
+
+    stepCd:0,
+    stepMax:3.4,
+
+    cloakCd:0,
+    cloakMax:7,
+
+    cloakTime:0,
+    cloakDuration:2.5,
+
+    invuln:0,
+
+    moveX:0,
+    moveY:0
+};
+
+
+// ==================================================
+// WORLD INITIALIZATION
+// ==================================================
+
+function makeWorld(index) {
+
+    const cfg = levels[index];
+
+    world = {
+
+        cfg,
+
+        walls: cfg.walls.map(a => ({
+            x:a[0],
+            y:a[1],
+            w:a[2],
+            h:a[3]
+        })),
+
+        torches: cfg.torches.map(t => ({
+            ...t,
+            phase:rand(0,TAU)
+        })),
+
+        enemies: cfg.enemies.map((e,i) => ({
+            ...e,
+
+            id:i,
+
+            r:
+                e.type === "commander"
+                ? 14
+                : e.type === "spearton"
+                ? 13
+                : 11,
+
+            face:Math.PI/2,
+
+            routeIndex:0,
+
+            state:"patrol",
+
+            alert:0,
+
+            attackCd:rand(.2,1),
+
+            shotCd:rand(.7,1.8),
+
+            flash:0,
+
+            alive:true,
+
+            health:
+                e.type === "commander"
+                ? 2
+                : 1,
+
+            shieldAngle:Math.PI/2
+        })),
+
+        goal:cfg.goal
+    };
+
+    player.x = cfg.player.x;
+    player.y = cfg.player.y;
+
+    player.hp = 100;
+
+    player.face = -Math.PI/2;
+
+    player.attackCd = 0;
+    player.attackAnim = 0;
+
+    player.stepCd = 0;
+
+    player.cloakCd = 0;
+    player.cloakTime = 0;
+
+    player.invuln = 0;
+
+    particles = [];
+    trails = [];
+    projectiles = [];
+
+    hitStop = 0;
+    shake = 0;
+
+    gameState = "playing";
+    paused = false;
+    running = true;
+
+    $("levelName").textContent = cfg.name;
+
+    $("overlay").classList.add("hidden");
+
+    showToast("STAY IN THE SHADOWS");
+
+    updateHud();
+}
+
+
+// ==================================================
+// AUDIO SYSTEM
+// ==================================================
+
+function startAudio() {
+
+    if (!audioCtx) {
+
+        const AC =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (AC) {
+            audioCtx = new AC();
+        }
+    }
+
+    if (
+        audioCtx &&
+        audioCtx.state === "suspended"
+    ) {
+        audioCtx.resume();
+    }
+}
+
+function tone(
+    freq,
+    duration,
+    type="sine",
+    volume=.035,
+    slide=0
+) {
+
+    if (muted) return;
+
+    startAudio();
+
+    if (!audioCtx) return;
+
+    const o = audioCtx.createOscillator();
+
+    const g = audioCtx.createGain();
+
+    const now = audioCtx.currentTime;
+
+    o.type = type;
+
+    o.frequency.setValueAtTime(freq,now);
+
+    if (slide) {
+
+        o.frequency.exponentialRampToValueAtTime(
+            Math.max(30,freq+slide),
+            now+duration
+        );
+    }
+
+    g.gain.setValueAtTime(volume,now);
+
+    g.gain.exponentialRampToValueAtTime(
+        .001,
+        now+duration
+    );
+
+    o.connect(g);
+
+    g.connect(audioCtx.destination);
+
+    o.start(now);
+
+    o.stop(now+duration);
+}
+
+function sound(kind) {
+
+    if (kind === "step") {
+        tone(95,.07,"triangle",.018,-25);
+    }
+
+    if (kind === "slash") {
+        tone(280,.12,"sawtooth",.045,-170);
+        tone(620,.07,"triangle",.02,-300);
+    }
+
+    if (kind === "blink") {
+        tone(170,.22,"sine",.04,470);
+    }
+
+    if (kind === "cloak") {
+        tone(430,.25,"sine",.03,-250);
+    }
+
+    if (kind === "alert") {
+        tone(220,.18,"square",.035,130);
+
+        setTimeout(() => {
+            tone(310,.2,"square",.025,90);
+        },130);
+    }
+
+    if (kind === "kill") {
+        tone(540,.16,"triangle",.04,-250);
+        tone(180,.22,"sine",.03,-70);
+    }
+
+    if (kind === "hurt") {
+        tone(100,.25,"sawtooth",.05,-55);
+    }
+
+    if (kind === "win") {
+        tone(440,.18,"sine",.04,220);
+
+        setTimeout(() => {
+            tone(660,.28,"sine",.04,180);
+        },180);
+    }
+}
+
+
+// ==================================================
+// UI
+// ==================================================
+
+function showToast(text) {
+
+    const el = $("toast");
+
+    el.textContent = text;
+
+    el.classList.add("show");
+
+    toastTimer = 1.35;
+}
+
+function alertLabel() {
+
+    let max = 0;
+
+    for (const e of world.enemies) {
+        if (e.alive) {
+            max = Math.max(max,e.alert);
+        }
+    }
+
+    if (max > .78) {
+        return ["ALARM","alert"];
+    }
+
+    if (max > .18) {
+        return ["CAUTION","cautious"];
+    }
+
+    return ["UNSEEN","hidden"];
+}
+
+function updateHud() {
+
+    $("hpText").textContent =
+        Math.ceil(player.hp) + " / 100";
+
+    $("hpFill").style.width =
+        player.hp + "%";
+
+    $("cloakText").textContent =
+        player.cloakTime > 0
+        ? "ACTIVE"
+        : player.cloakCd > 0
+        ? player.cloakCd.toFixed(1) + "s"
+        : "READY";
+
+    $("cloakFill").style.width =
+        (
+            player.cloakTime > 0
+            ? player.cloakTime / player.cloakDuration
+            : 1 - player.cloakCd / player.cloakMax
+        ) * 100 + "%";
+
+    $("stepText").textContent =
+        player.stepCd > 0
+        ? player.stepCd.toFixed(1) + "s"
+        : "READY";
+
+    $("stepFill").style.width =
+        (1-player.stepCd/player.stepMax)*100 + "%";
+
+    const [label,cls] = alertLabel();
+
+    $("alertText").textContent = label;
+
+    $("alertText").className = cls;
+
+    const alive = world.enemies.filter(
+        e => e.alive
+    ).length;
+
+    $("objectiveText").textContent =
+        alive +
+        " hostile" +
+        (alive===1 ? "" : "s") +
+        " remaining · Commander required";
+}
+
+
+// ==================================================
+// COLLISION
+// ==================================================
+
+function rectCircle(rect,x,y,r) {
+
+    const nx = clamp(
+        x,
+        rect.x,
+        rect.x+rect.w
+    );
+
+    const ny = clamp(
+        y,
+        rect.y,
+        rect.y+rect.h
+    );
+
+    return (
+        (x-nx)**2 +
+        (y-ny)**2
+    ) < r*r;
+}
+
+function blocked(x,y,r=0) {
+
+    return world.walls.some(
+        w => rectCircle(w,x,y,r)
+    );
+}
+
+function lineBlocked(x1,y1,x2,y2) {
+
+    const d = Math.hypot(
+        x2-x1,
+        y2-y1
+    );
+
+    const steps = Math.ceil(d/7);
+
+    for (let i=1;i<steps;i++) {
+
+        const t = i/steps;
+
+        if (
+            blocked(
+                x1+(x2-x1)*t,
+                y1+(y2-y1)*t,
+                1.5
+            )
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function moveCircle(obj,dx,dy,r) {
+
+    let nx = obj.x+dx;
+
+    if (!blocked(nx,obj.y,r)) {
+        obj.x = nx;
+    }
+
+    let ny = obj.y+dy;
+
+    if (!blocked(obj.x,ny,r)) {
+        obj.y = ny;
+    }
+
+    obj.x = clamp(
+        obj.x,
+        22+r,
+        938-r
+    );
+
+    obj.y = clamp(
+        obj.y,
+        22+r,
+        518-r
+    );
+}
+
+
+// ==================================================
+// LIGHT AND STEALTH
+// ==================================================
+
+function inShadow(x,y) {
+
+    let nearTorch = false;
+
+    for (const t of world.torches) {
+
+        const d = Math.hypot(
+            x-t.x,
+            y-t.y
+        );
+
+        if (d < t.r*.82) {
+            return false;
+        }
+
+        if (d < t.r*1.15) {
+            nearTorch = true;
+        }
+    }
+
+    return !nearTorch;
+}
+
+function visibility(enemy) {
+
+    const d = dist(enemy,player);
+
+    const a = angleTo(enemy,player);
+
+    const diff = Math.abs(
+        normAngle(a-enemy.face)
+    );
+
+    const range =
+        enemy.type === "archidon"
+        ? 310
+        : enemy.type === "commander"
+        ? 235
+        : 220;
+
+    const fov =
+        enemy.type === "archidon"
+        ? Math.PI*.34
+        : Math.PI*.42;
+
+    if (
+        d > range ||
+        diff > fov ||
+        lineBlocked(
+            enemy.x,
+            enemy.y,
+            player.x,
+            player.y
+        )
+    ) {
+        return 0;
+    }
+
+    let strength = 1-d/range*.45;
+
+    if (inShadow(player.x,player.y)) {
+        strength *= .44;
+    }
+
+    if (player.cloakTime > 0) {
+        strength *= .13;
+    }
+
+    if (
+        d < 42 &&
+        player.cloakTime > 0
+    ) {
+        strength = 1;
+    }
+
+    return strength;
+}
+
+
+// ==================================================
+// PARTICLES AND SHADOW TRAILS
+// ==================================================
+
+function puff(x,y,color,n=8) {
+
+    for (let i=0;i<n;i++) {
+
+        const a = rand(0,TAU);
+
+        const s = rand(25,110);
+
+        particles.push({
+
+            x,
+            y,
+
+            vx:Math.cos(a)*s,
+
+            vy:Math.sin(a)*s,
+
+            life:rand(.22,.55),
+
+            max:.55,
+
+            color,
+
+            size:rand(1.5,3.5)
+        });
+    }
+}
+
+function trail(x,y,color,life=.28) {
+
+    trails.push({
+
+        x,
+        y,
+
+        color,
+
+        life,
+
+        max:life,
+
+        r:rand(8,15)
+    });
+}
+
+
+// ==================================================
+// PLAYER DAMAGE
+// ==================================================
+
+function damagePlayer(amount) {
+
+    if (
+        player.invuln > 0 ||
+        gameState !== "playing"
+    ) {
+        return;
+    }
+
+    player.hp = Math.max(
+        0,
+        player.hp-amount
+    );
+
+    player.invuln = .65;
+
+    player.cloakTime = 0;
+
+    player.cloakCd = Math.max(
+        player.cloakCd,
+        2
+    );
+
+    shake = .2;
+
+    sound("hurt");
+
+    puff(
+        player.x,
+        player.y,
+        "#e56c72",
+        10
+    );
+
+    if (player.hp <= 0) {
+
+        gameState = "lost";
+
+        running = false;
+
+        showOverlay(
+            "THE SHADOWS REJECT YOU",
+            "Your vitality is depleted. Study the patrol routes and try another approach.",
+            "RETRY"
+        );
+    }
+}
+
+
+// ==================================================
+// COMBAT
+// ==================================================
+
+function strike() {
+
+    if (
+        gameState !== "playing" ||
+        player.attackCd > 0
+    ) {
+        return;
+    }
+
+    player.attackCd = .42;
+
+    player.attackAnim = .22;
+
+    sound("slash");
+
+    const range = 37;
+
+    const arc = .9;
+
+    let target = null;
+
+    let best = Infinity;
+
+    for (const e of world.enemies) {
+
+        if (!e.alive) continue;
+
+        const d = dist(player,e);
+
+        const a = angleTo(player,e);
+
+        const diff = Math.abs(
+            normAngle(a-player.face)
+        );
+
+        if (
+            d < range+e.r &&
+            diff < arc &&
+            d < best
+        ) {
+            target = e;
+            best = d;
+        }
+    }
+
+    if (target) {
+
+        const behind =
+            Math.abs(
+                normAngle(
+                    angleTo(target,player)-target.face
+                )
+            ) > Math.PI*.58;
+
+        if (
+            target.type === "spearton" &&
+            !behind &&
+            Math.abs(
+                normAngle(
+                    angleTo(target,player)-target.face
+                )
+            ) < Math.PI*.58
+        ) {
+
+            showToast("SHIELD BLOCKED");
+
+            puff(
+                target.x,
+                target.y,
+                "#b6c7d9",
+                7
+            );
+
+            hitStop = .055;
+
+            return;
+        }
+
+        if (behind) {
+
+            target.health = 0;
+
+            target.alert = 0;
+
+            killEnemy(target,true);
+
+        } else if (
+            target.type === "commander" ||
+            target.type === "spearton"
+        ) {
+
+            target.health -= 1;
+
+            if (target.health <= 0) {
+
+                killEnemy(target,false);
+
+            } else {
+
+                target.alert = .9;
+
+                showToast("ARMOR STRUCK");
+            }
+
+        } else {
+
+            killEnemy(target,false);
+        }
+
+        hitStop = .075;
+
+    } else {
+
+        trail(
+            player.x+Math.cos(player.face)*18,
+            player.y+Math.sin(player.face)*18,
+            "#9bb7dc",
+            .18
+        );
+    }
+}
+
+
+// ==================================================
+// ENEMY ELIMINATION / CHAIN BLINK
+// ==================================================
+
+function killEnemy(e,assassination) {
+
+    if (!e.alive) return;
+
+    e.alive = false;
+
+    puff(
+        e.x,
+        e.y,
+        "#9aa9bc",
+        16
+    );
+
+    sound("kill");
+
+    if (assassination) {
+
+        player.stepCd = 0;
+
+        showToast(
+            "CHAIN BLINK // STEP RESET"
+        );
+
+    } else {
+
+        showToast(
+            e.type === "commander"
+            ? "COMMANDER ELIMINATED"
+            : "TARGET SILENCED"
+        );
+    }
+
+    if (e.type === "commander") {
+
+        gameState = "won";
+
+        running = false;
+
+        sound("win");
+
+        if (levelIndex === 0) {
+
+            showOverlay(
+                "COURTYARD SILENCED",
+                "The Commander is down. The Ember Citadel awaits.",
+                "NEXT: EMBER CITADEL",
+                true
+            );
+
+        } else {
+
+            showOverlay(
+                "ASCENT COMPLETE",
+                "The Citadel has fallen. Shadowrath disappears before dawn.",
+                "PLAY AGAIN"
+            );
+        }
+    }
+}
+
+
+// ==================================================
+// SHADOW STEP
+// ==================================================
+
+function shadowStep() {
+
+    if (
+        gameState !== "playing" ||
+        player.stepCd > 0
+    ) {
+        return;
+    }
+
+    const old = {
+        x:player.x,
+        y:player.y
+    };
+
+    let tx = mouse.x;
+
+    let ty = mouse.y;
+
+    if (!mouse.moved) {
+
+        tx =
+            player.x+
+            Math.cos(player.face)*105;
+
+        ty =
+            player.y+
+            Math.sin(player.face)*105;
+    }
+
+    let a = Math.atan2(
+        ty-player.y,
+        tx-player.x
+    );
+
+    let len = Math.min(
+        128,
+        Math.hypot(
+            tx-player.x,
+            ty-player.y
+        )
+    );
+
+    if (len < 20) {
+        len = 105;
+    }
+
+    let nx = player.x;
+
+    let ny = player.y;
+
+    for (
+        let d=8;
+        d<=len;
+        d+=8
+    ) {
+
+        const x =
+            old.x+Math.cos(a)*d;
+
+        const y =
+            old.y+Math.sin(a)*d;
+
+        if (
+            blocked(
+                x,
+                y,
+                player.r+1
+            )
+        ) {
+            break;
+        }
+
+        nx = x;
+
+        ny = y;
+    }
+
+    // Shadow Step passes through enemies,
+    // but cannot pass through solid walls.
+
+    player.x = nx;
+
+    player.y = ny;
+
+    player.face = a;
+
+    player.stepCd = player.stepMax;
+
+    player.invuln = .16;
+
+    trail(
+        old.x,
+        old.y,
+        "#7e6be5",
+        .36
+    );
+
+    trail(
+        player.x,
+        player.y,
+        "#9a83ff",
+        .4
+    );
+
+    puff(
+        player.x,
+        player.y,
+        "#8e7af0",
+        9
+    );
+
+    sound("blink");
+
+    for (const e of world.enemies) {
+
+        if (!e.alive) continue;
+
+        const d = dist(player,e);
+
+        const behind =
+            Math.abs(
+                normAngle(
+                    angleTo(e,player)-e.face
+                )
+            ) > Math.PI*.58;
+
+        if (d < 30 && behind) {
+
+            killEnemy(e,true);
+
+            break;
+        }
+    }
+}
+
+
+// ==================================================
+// SHINOBI CLOAK
+// ==================================================
+
+function cloak() {
+
+    if (
+        gameState !== "playing" ||
+        player.cloakCd > 0 ||
+        player.cloakTime > 0
+    ) {
+        return;
+    }
+
+    player.cloakTime =
+        player.cloakDuration;
+
+    player.cloakCd =
+        player.cloakMax;
+
+    sound("cloak");
+
+    puff(
+        player.x,
+        player.y,
+        "#79a8d9",
+        12
+    );
+
+    showToast("SHINOBI CLOAK");
+}
+
+
+// ==================================================
+// ENEMY AI
+// ==================================================
+
+function enemyAttack(e,dt) {
+
+    const d = dist(e,player);
+
+    if (e.type === "archidon") {
+
+        e.shotCd -= dt;
+
+        if (
+            d < 330 &&
+            e.shotCd <= 0 &&
+            !lineBlocked(
+                e.x,
+                e.y,
+                player.x,
+                player.y
+            )
+        ) {
+
+            e.shotCd = 2.0;
+
+            projectiles.push({
+
+                x:e.x,
+                y:e.y,
+
+                vx:
+                    Math.cos(angleTo(e,player))*245,
+
+                vy:
+                    Math.sin(angleTo(e,player))*245,
+
+                life:2.1
+            });
+
+            e.alert = Math.max(
+                e.alert,
+                .8
+            );
+
+            sound("alert");
+
+            showToast(
+                "ARCHIDON // INCOMING"
+            );
+        }
+
+    } else if (
+        d < 27 &&
+        e.attackCd <= 0
+    ) {
+
+        e.attackCd =
+            e.type === "commander"
+            ? 1.1
+            : 1.35;
+
+        damagePlayer(
+            e.type === "commander"
+            ? 17
+            : 12
+        );
+    }
+}
+
+function updateEnemy(e,dt) {
+
+    if (!e.alive) return;
+
+    e.attackCd -= dt;
+
+    e.flash = Math.max(
+        0,
+        e.flash-dt
+    );
+
+    const vis = visibility(e);
+
+    if (vis > .12) {
+
+        e.alert = clamp(
+            e.alert+
+            dt*(vis>.55?1.25:.65),
+            0,
+            1
+        );
+
+        if (e.alert > .28) {
+            e.state = "investigate";
+        }
+
+        if (e.alert > .82) {
+            e.state = "chase";
+        }
+
+    } else {
+
+        e.alert = Math.max(
+            0,
+            e.alert-dt*.18
+        );
+    }
+
+    if (
+        e.state === "chase" ||
+        e.state === "investigate"
+    ) {
+
+        e.face = angleTo(e,player);
+
+        if (
+            e.state === "investigate" &&
+            e.alert < .3
+        ) {
+            e.state = "patrol";
+        }
+
+        if (
+            e.state === "chase" &&
+            vis === 0 &&
+            e.alert < .3
+        ) {
+            e.state = "patrol";
+        }
+
+        if (e.state !== "patrol") {
+
+            const speed =
+                e.type === "commander"
+                ? 65
+                : e.type === "spearton"
+                ? 67
+                : 82;
+
+            if (dist(e,player) > 22) {
+
+                const dx =
+                    Math.cos(e.face)*speed*dt;
+
+                const dy =
+                    Math.sin(e.face)*speed*dt;
+
+                moveCircle(
+                    e,
+                    dx,
+                    dy,
+                    e.r
+                );
+            }
+
+            enemyAttack(e,dt);
+
+            return;
+        }
+    }
+
+    const route = e.route;
+
+    if (route && route.length) {
+
+        const p = route[e.routeIndex];
+
+        const d = Math.hypot(
+            p[0]-e.x,
+            p[1]-e.y
+        );
+
+        if (d < 5) {
+
+            e.routeIndex =
+                (e.routeIndex+1)%route.length;
+
+        } else {
+
+            e.face = Math.atan2(
+                p[1]-e.y,
+                p[0]-e.x
+            );
+
+            const sp =
+                e.speed*
+                (e.type === "commander" ? .72 : 1);
+
+            moveCircle(
+                e,
+                Math.cos(e.face)*sp*dt,
+                Math.sin(e.face)*sp*dt,
+                e.r
+            );
+        }
+    }
+}
+
+
+// ==================================================
+// MAIN UPDATE
+// ==================================================
+
+function update(dt) {
+
+    if (
+        gameState !== "playing" ||
+        paused
+    ) {
+        return;
+    }
+
+    if (hitStop > 0) {
+
+        hitStop -= dt;
+
+        return;
+    }
+
+    player.attackCd = Math.max(
+        0,
+        player.attackCd-dt
+    );
+
+    player.attackAnim = Math.max(
+        0,
+        player.attackAnim-dt
+    );
+
+    player.stepCd = Math.max(
+        0,
+        player.stepCd-dt
+    );
+
+    player.cloakCd = Math.max(
+        0,
+        player.cloakCd-dt
+    );
+
+    player.cloakTime = Math.max(
+        0,
+        player.cloakTime-dt
+    );
+
+    player.invuln = Math.max(
+        0,
+        player.invuln-dt
+    );
+
+    let dx = 0;
+
+    let dy = 0;
+
+    if (
+        keys.has("w") ||
+        keys.has("arrowup")
+    ) dy--;
+
+    if (
+        keys.has("s") ||
+        keys.has("arrowdown")
+    ) dy++;
+
+    if (
+        keys.has("a") ||
+        keys.has("arrowleft")
+    ) dx--;
+
+    if (
+        keys.has("d") ||
+        keys.has("arrowright")
+    ) dx++;
+
+    const mag = Math.hypot(dx,dy);
+
+    if (mag) {
+
+        dx /= mag;
+
+        dy /= mag;
+
+        player.face = Math.atan2(dy,dx);
+
+        moveCircle(
+            player,
+            dx*player.speed*dt,
+            dy*player.speed*dt,
+            player.r
+        );
+
+        lastFootstep -= dt;
+
+        if (lastFootstep <= 0) {
+
+            sound("step");
+
+            lastFootstep = .34;
+        }
+    }
+
+    if (
+        mouse.moved &&
+        Math.hypot(
+            mouse.x-player.x,
+            mouse.y-player.y
+        ) > 5
+    ) {
+        player.face = angleTo(player,mouse);
+    }
+
+    for (const e of world.enemies) {
+        updateEnemy(e,dt);
+    }
+
+    for (
+        let i=projectiles.length-1;
+        i>=0;
+        i--
+    ) {
+
+        const p = projectiles[i];
+
+        p.x += p.vx*dt;
+
+        p.y += p.vy*dt;
+
+        p.life -= dt;
+
+        if (
+            p.life <= 0 ||
+            blocked(p.x,p.y,3)
+        ) {
+
+            projectiles.splice(i,1);
+
+            continue;
+        }
+
+        if (
+            Math.hypot(
+                p.x-player.x,
+                p.y-player.y
+            ) < player.r+5
+        ) {
+
+            projectiles.splice(i,1);
+
+            damagePlayer(13);
+        }
+    }
+
+    for (
+        let i=particles.length-1;
+        i>=0;
+        i--
+    ) {
+
+        const p = particles[i];
+
+        p.x += p.vx*dt;
+
+        p.y += p.vy*dt;
+
+        p.vx *= .94;
+
+        p.vy *= .94;
+
+        p.life -= dt;
+
+        if (p.life <= 0) {
+            particles.splice(i,1);
+        }
+    }
+
+    for (
+        let i=trails.length-1;
+        i>=0;
+        i--
+    ) {
+
+        trails[i].life -= dt;
+
+        if (trails[i].life <= 0) {
+            trails.splice(i,1);
+        }
+    }
+
+    if (toastTimer > 0) {
+
+        toastTimer -= dt;
+
+        if (toastTimer <= 0) {
+            $("toast").classList.remove("show");
+        }
+    }
+
+    if (shake > 0) {
+        shake = Math.max(0,shake-dt);
+    }
+
+    updateHud();
+}
+
+
+// ==================================================
+// RAYCASTING
+// ==================================================
+
+function polygonRay(x,y,a,maxDist) {
+
+    let endX =
+        x+Math.cos(a)*maxDist;
+
+    let endY =
+        y+Math.sin(a)*maxDist;
+
+    for (
+        let d=0;
+        d<maxDist;
+        d+=5
+    ) {
+
+        const px =
+            x+Math.cos(a)*d;
+
+        const py =
+            y+Math.sin(a)*d;
+
+        if (blocked(px,py,1)) {
+
+            endX = px;
+
+            endY = py;
+
+            break;
+        }
+    }
+
+    return [endX,endY];
+}
+
+
+// ==================================================
+// DRAW FLOOR
+// ==================================================
+
+function drawFloor() {
+
+    ctx.fillStyle = "#18252d";
+
+    ctx.fillRect(0,0,W,H);
+
+    for (
+        let y=22;
+        y<H-22;
+        y+=42
+    ) {
+
+        for (
+            let x=22;
+            x<W-22;
+            x+=42
+        ) {
+
+            ctx.fillStyle =
+                ((x/42+y/42)%2<1)
+                ? "#1c2b32"
+                : "#1a2830";
+
+            ctx.fillRect(
+                x,
+                y,
+                40,
+                40
+            );
+        }
+    }
+
+    ctx.strokeStyle = "#263a42";
+
+    ctx.lineWidth = 1;
+
+    for (
+        let x=22;
+        x<W;
+        x+=42
+    ) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(x,22);
+
+        ctx.lineTo(x,H-22);
+
+        ctx.stroke();
+    }
+
+    for (
+        let y=22;
+        y<H;
+        y+=42
+    ) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(22,y);
+
+        ctx.lineTo(W-22,y);
+
+        ctx.stroke();
+    }
+}
+
+
+// ==================================================
+// DRAW WALLS
+// ==================================================
+
+function drawWalls() {
+
+    for (const w of world.walls) {
+
+        ctx.fillStyle = "#34434a";
+
+        ctx.fillRect(
+            w.x,
+            w.y,
+            w.w,
+            w.h
+        );
+
+        ctx.fillStyle = "#4a5b61";
+
+        ctx.fillRect(
+            w.x,
+            w.y,
+            w.w,
+            4
+        );
+
+        ctx.strokeStyle = "#111b22";
+
+        ctx.lineWidth = 2;
+
+        ctx.strokeRect(
+            w.x,
+            w.y,
+            w.w,
+            w.h
+        );
+    }
+}
+
+
+// ==================================================
+// TORCH LIGHT
+// ==================================================
+
+function drawTorch(t,time) {
+
+    const flicker =
+        1+
+        Math.sin(time*8+t.phase)*.07+
+        Math.sin(time*17+t.phase)*.035;
+
+    const r = t.r*flicker;
+
+    const g = ctx.createRadialGradient(
+        t.x,
+        t.y,
+        2,
+        t.x,
+        t.y,
+        r
+    );
+
+    g.addColorStop(0,"#f8b75b35");
+
+    g.addColorStop(.5,"#dc8d3830");
+
+    g.addColorStop(1,"#dc8d3800");
+
+    ctx.fillStyle = g;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        t.x,
+        t.y,
+        r,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle = "#a65b2b";
+
+    ctx.fillRect(
+        t.x-4,
+        t.y-7,
+        8,
+        14
+    );
+
+    ctx.fillStyle = "#ffd17a";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        t.x,
+        t.y-10,
+        4,
+        7,
+        0,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle = "#fff2b5";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        t.x,
+        t.y-11,
+        1.5,
+        3.5,
+        0,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+}
+
+
+// ==================================================
+// ENEMY VISION CONES
+// ==================================================
+
+function drawVision(e) {
+
+    if (!e.alive) return;
+
+    const range =
+        e.type === "archidon"
+        ? 310
+        : e.type === "commander"
+        ? 235
+        : 220;
+
+    const fov =
+        e.type === "archidon"
+        ? Math.PI*.34
+        : Math.PI*.42;
+
+    const steps = 38;
+
+    ctx.beginPath();
+
+    ctx.moveTo(e.x,e.y);
+
+    for (
+        let i=0;
+        i<=steps;
+        i++
+    ) {
+
+        const a =
+            e.face-fov+
+            i/steps*fov*2;
+
+        const p = polygonRay(
+            e.x,
+            e.y,
+            a,
+            range
+        );
+
+        ctx.lineTo(
+            p[0],
+            p[1]
+        );
+    }
+
+    ctx.closePath();
+
+    ctx.fillStyle =
+        e.alert>.75
+        ? "#e34f4930"
+        : "#e7b95b1c";
+
+    ctx.fill();
+
+    ctx.strokeStyle =
+        e.alert>.75
+        ? "#e66b5c45"
+        : "#e9c47b25";
+
+    ctx.lineWidth = 1;
+
+    ctx.stroke();
+}
+
+
+// ==================================================
+// DRAW ENEMIES
+// ==================================================
+
+function drawEnemy(e) {
+
+    if (!e.alive) return;
+
+    ctx.save();
+
+    ctx.translate(e.x,e.y);
+
+    ctx.rotate(e.face);
+
+    const color =
+        e.type === "sword"
+        ? "#bf6262"
+        : e.type === "spearton"
+        ? "#7d9eb4"
+        : e.type === "archidon"
+        ? "#9c8cbd"
+        : "#d4a65f";
+
+    ctx.fillStyle = "#0b1017";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        0,
+        4,
+        e.r+2,
+        e.r*.8,
+        0,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle = color;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        0,
+        0,
+        e.r,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle = "#e7d9c6";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        4,
+        -3,
+        2.2,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    // SPEARTON SHIELD
+
+    if (e.type === "spearton") {
+
+        ctx.fillStyle = "#a8bac8";
+
+        ctx.beginPath();
+
+        ctx.moveTo(4,-11);
+
+        ctx.lineTo(17,-8);
+
+        ctx.lineTo(18,8);
+
+        ctx.lineTo(4,11);
+
+        ctx.closePath();
+
+        ctx.fill();
+
+        ctx.strokeStyle = "#d6e0e7";
+
+        ctx.stroke();
+    }
+
+    // ARCHIDON BOW
+
+    if (e.type === "archidon") {
+
+        ctx.strokeStyle = "#d5c7a0";
+
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+
+        ctx.moveTo(-7,-9);
+
+        ctx.lineTo(9,9);
+
+        ctx.stroke();
+    }
+
+    // COMMANDER CROWN
+
+    if (e.type === "commander") {
+
+        ctx.fillStyle = "#f1cb79";
+
+        ctx.beginPath();
+
+        ctx.moveTo(-8,-10);
+
+        ctx.lineTo(-4,-19);
+
+        ctx.lineTo(0,-11);
+
+        ctx.lineTo(5,-19);
+
+        ctx.lineTo(9,-9);
+
+        ctx.closePath();
+
+        ctx.fill();
+
+        ctx.strokeStyle = "#f4d89d";
+
+        ctx.lineWidth = 2;
+
+        ctx.stroke();
+    }
+
+    if (e.alert > .2) {
+
+        ctx.rotate(-e.face);
+
+        ctx.fillStyle =
+            e.alert>.75
+            ? "#ef746c"
+            : "#e8c16c";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            0,
+            -e.r-11,
+            3+e.alert*2,
+            0,
+            TAU
+        );
+
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+
+// ==================================================
+// DRAW PLAYER
+// ==================================================
+
+function drawPlayer(time) {
+
+    for (const tr of trails) {
+
+        ctx.globalAlpha =
+            clamp(tr.life/tr.max,0,1)*.5;
+
+        ctx.fillStyle = tr.color;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            tr.x,
+            tr.y,
+            tr.r*(1-tr.life/tr.max*.3),
+            0,
+            TAU
+        );
+
+        ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+
+    if (player.cloakTime > 0) {
+
+        ctx.globalAlpha =
+            .2+.18*Math.sin(time*20);
+    }
+
+    if (
+        player.invuln > 0 &&
+        Math.floor(time*18)%2===0
+    ) {
+        ctx.globalAlpha = .45;
+    }
+
+    ctx.save();
+
+    ctx.translate(player.x,player.y);
+
+    ctx.rotate(player.face);
+
+    ctx.fillStyle = "#080e18";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        -2,
+        4,
+        14,
+        9,
+        0,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle =
+        player.cloakTime>0
+        ? "#7da7cf"
+        : "#202f4a";
+
+    ctx.beginPath();
+
+    ctx.moveTo(-10,-8);
+
+    ctx.lineTo(-17,12);
+
+    ctx.lineTo(-3,8);
+
+    ctx.lineTo(7,12);
+
+    ctx.lineTo(10,-8);
+
+    ctx.closePath();
+
+    ctx.fill();
+
+    ctx.fillStyle = "#9aaec9";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        0,
+        0,
+        9,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle = "#182235";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        2,
+        -1,
+        6,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle = "#e7eaf2";
+
+    ctx.fillRect(
+        4,
+        -4,
+        7,
+        2
+    );
+
+    if (player.attackAnim > 0) {
+
+        ctx.strokeStyle = "#dce9ff";
+
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            0,
+            0,
+            26,
+            -.8,
+            .8
+        );
+
+        ctx.stroke();
+
+        ctx.strokeStyle = "#9cb9e9";
+
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            0,
+            0,
+            31,
+            -.7,
+            .7
+        );
+
+        ctx.stroke();
+    }
+
+    ctx.restore();
+
+    ctx.globalAlpha = 1;
+}
+
+
+// ==================================================
+// PROJECTILES AND PARTICLES
+// ==================================================
+
+function drawProjectiles() {
+
+    for (const p of projectiles) {
+
+        ctx.fillStyle = "#e9b66b";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x,
+            p.y,
+            4,
+            0,
+            TAU
+        );
+
+        ctx.fill();
+
+        ctx.strokeStyle = "#f6d79b";
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            p.x-p.vx*.035,
+            p.y-p.vy*.035
+        );
+
+        ctx.lineTo(
+            p.x,
+            p.y
+        );
+
+        ctx.stroke();
+    }
+}
+
+function drawParticles() {
+
+    for (const p of particles) {
+
+        ctx.globalAlpha =
+            clamp(p.life/p.max,0,1);
+
+        ctx.fillStyle = p.color;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.size,
+            0,
+            TAU
+        );
+
+        ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+}
+
+
+// ==================================================
+// LIGHTING OVERLAY
+// ==================================================
+
+function drawLighting(time) {
+
+    ctx.save();
+
+    ctx.fillStyle = "#030711c9";
+
+    ctx.fillRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+    ctx.globalCompositeOperation =
+        "destination-out";
+
+    const playerRadius =
+        player.cloakTime > 0
+        ? 45
+        : inShadow(player.x,player.y)
+        ? 82
+        : 115;
+
+    let grad = ctx.createRadialGradient(
+        player.x,
+        player.y,
+        8,
+        player.x,
+        player.y,
+        playerRadius
+    );
+
+    grad.addColorStop(
+        0,
+        "rgba(0,0,0,.82)"
+    );
+
+    grad.addColorStop(
+        1,
+        "rgba(0,0,0,0)"
+    );
+
+    ctx.fillStyle = grad;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        player.x,
+        player.y,
+        playerRadius,
+        0,
+        TAU
+    );
+
+    ctx.fill();
+
+    // Torch light removes darkness.
+
+    for (const t of world.torches) {
+
+        const flick =
+            1+Math.sin(time*8+t.phase)*.07;
+
+        const g = ctx.createRadialGradient(
+            t.x,
+            t.y,
+            3,
+            t.x,
+            t.y,
+            t.r*flick
+        );
+
+        g.addColorStop(
+            0,
+            "rgba(0,0,0,.85)"
+        );
+
+        g.addColorStop(
+            1,
+            "rgba(0,0,0,0)"
+        );
+
+        ctx.fillStyle = g;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            t.x,
+            t.y,
+            t.r*flick,
+            0,
+            TAU
+        );
+
+        ctx.fill();
+    }
+
+    ctx.restore();
+
+    ctx.save();
+
+    ctx.globalCompositeOperation =
+        "source-over";
+
+    for (const e of world.enemies) {
+
+        if (!e.alive) continue;
+
+        const range =
+            e.type === "archidon"
+            ? 310
+            : 235;
+
+        const d = dist(e,player);
+
+        if (d < range+20) {
+
+            const vis = visibility(e);
+
+            if (vis > .05) {
+
+                ctx.strokeStyle =
+                    e.alert>.75
+                    ? "#ef766b55"
+                    : "#e9c47b35";
+
+                ctx.lineWidth = 1;
+
+                ctx.beginPath();
+
+                ctx.moveTo(e.x,e.y);
+
+                ctx.lineTo(
+                    player.x,
+                    player.y
+                );
+
+                ctx.stroke();
+            }
+        }
+    }
+
+    ctx.restore();
+}
+
+
+// ==================================================
+// RENDER
+// ==================================================
+
+function render(time) {
+
+    ctx.save();
+
+    if (shake > 0) {
+
+        ctx.translate(
+            rand(-3,3),
+            rand(-3,3)
+        );
+    }
+
+    drawFloor();
+
+    for (const t of world.torches) {
+        drawTorch(t,time);
+    }
+
+    drawWalls();
+
+    drawLighting(time);
+
+    for (const e of world.enemies) {
+        drawVision(e);
+    }
+
+    drawProjectiles();
+
+    for (const e of world.enemies) {
+        drawEnemy(e);
+    }
+
+    drawPlayer(time);
+
+    drawParticles();
+
+    ctx.restore();
+}
+
+
+// ==================================================
+// OVERLAY / LEVEL CONTROL
+// ==================================================
+
+function showOverlay(
+    title,
+    description,
+    button,
+    hasNext=false
+) {
+
+    const overlay = $("overlay");
+
+    overlay.innerHTML = `
+        <div class="card">
+
+            <h1>${title}</h1>
+
+            <p>${description}</p>
+
+            <button id="overlayAction">
+                ${button}
+            </button>
+
+            <button
+                class="secondary"
+                id="overlayRetry">
+                RESTART
+            </button>
+
+        </div>
+    `;
+
+    overlay.classList.remove("hidden");
+
+    $("overlayAction").addEventListener(
+        "click",
+        () => {
+
+            if (title === "PAUSED") {
+
+                paused = false;
+
+                overlay.classList.add("hidden");
+
+            } else if (hasNext) {
+
+                loadLevel(1);
+
+            } else if (
+                gameState === "won" &&
+                levelIndex === 1
+            ) {
+
+                loadLevel(0);
+
+            } else {
+
+                loadLevel(levelIndex);
+            }
+        }
+    );
+
+    $("overlayRetry").addEventListener(
+        "click",
+        () => loadLevel(levelIndex)
+    );
+}
+
+function loadLevel(n) {
+
+    levelIndex = clamp(
+        n,
+        0,
+        levels.length-1
+    );
+
+    makeWorld(levelIndex);
+
+    startAudio();
+
+    canvas.focus();
+}
+
+
+// ==================================================
+// INPUT
+// ==================================================
+
+function canvasPoint(ev) {
+
+    const r = canvas.getBoundingClientRect();
+
+    return {
+
+        x:(ev.clientX-r.left)/r.width*W,
+
+        y:(ev.clientY-r.top)/r.height*H
+    };
+}
+
+canvas.addEventListener(
+    "pointermove",
+    ev => {
+
+        const p = canvasPoint(ev);
+
+        mouse.x = p.x;
+
+        mouse.y = p.y;
+
+        mouse.moved = true;
+    }
+);
+
+canvas.addEventListener(
+    "pointerdown",
+    ev => {
+
+        canvas.focus();
+
+        const p = canvasPoint(ev);
+
+        mouse.x = p.x;
+
+        mouse.y = p.y;
+
+        mouse.moved = true;
+
+        if (ev.button === 0) {
+
+            mouse.down = true;
+
+            strike();
+        }
+
+        if (ev.button === 2) {
+
+            shadowStep();
+        }
+
+        ev.preventDefault();
+    }
+);
+
+canvas.addEventListener(
+    "pointerup",
+    () => {
+        mouse.down = false;
+    }
+);
+
+canvas.addEventListener(
+    "contextmenu",
+    ev => ev.preventDefault()
+);
+
+window.addEventListener(
+    "keydown",
+    ev => {
+
+        const k = ev.key.toLowerCase();
+
+        if (
+            [
+                " ",
+                "arrowup",
+                "arrowdown",
+                "arrowleft",
+                "arrowright"
+            ].includes(k)
+        ) {
+            ev.preventDefault();
+        }
+
+        if (
+            [
+                "w",
+                "a",
+                "s",
+                "d",
+                "arrowup",
+                "arrowdown",
+                "arrowleft",
+                "arrowright"
+            ].includes(k)
+        ) {
+            keys.add(k);
+        }
+
+        if (ev.repeat) return;
+
+        if (
+            k === " " ||
+            k === "j"
+        ) {
+            strike();
+        }
+
+        if (
+            k === "shift" ||
+            k === "k"
+        ) {
+            shadowStep();
+        }
+
+        if (
+            k === "e" ||
+            k === "l"
+        ) {
+            cloak();
+        }
+
+        if (k === "r") {
+            loadLevel(levelIndex);
+        }
+
+        if (
+            k === "escape" &&
+            gameState === "playing"
+        ) {
+
+            paused = !paused;
+
+            if (paused) {
+
+                showOverlay(
+                    "PAUSED",
+                    "Take a breath. The guards are still out there.",
+                    "RESUME"
+                );
+
+            } else {
+
+                $("overlay").classList.add("hidden");
+            }
+        }
+    }
+);
+
+window.addEventListener(
+    "keyup",
+    ev => {
+        keys.delete(ev.key.toLowerCase());
+    }
+);
+
+window.addEventListener(
+    "blur",
+    () => keys.clear()
+);
+
+
+// ==================================================
+// SOUND BUTTON
+// ==================================================
+
+$("mute").addEventListener(
+    "click",
+    () => {
+
+        muted = !muted;
+
+        $("mute").textContent =
+            muted
+            ? "♪ SOUND OFF"
+            : "♪ SOUND ON";
+    }
+);
+
+
+// ==================================================
+// MENU
+// ==================================================
+
+function showMainMenu() {
+
+    $("overlay").innerHTML = `
+        <div class="card">
+
+            <h1>SHADOWRATH</h1>
+
+            <p>
+                Move through the darkness.
+                Read enemy sightlines.
+                Strike from behind,
+                chain your blinks,
+                and silence the Commander.
+            </p>
+
+            <button id="startBtn">
+                BEGIN ASCENT
+            </button>
+
+            <button
+                class="secondary"
+                id="helpBtn">
+                HOW TO PLAY
+            </button>
+
+        </div>
+    `;
+
+    $("startBtn").addEventListener(
+        "click",
+        () => {
+            startAudio();
+            loadLevel(levelIndex);
+        }
+    );
+
+    $("helpBtn").addEventListener(
+        "click",
+        showHelp
+    );
+}
+
+function showHelp() {
+
+    $("overlay").innerHTML = `
+        <div class="card">
+
+            <h1>HOW TO PLAY</h1>
+
+            <p>
+                WASD / arrows to move.
+
+                Left click, Space or J to strike.
+
+                Right click, Shift or K to Shadow Step.
+
+                E or L activates Shinobi Cloak.
+
+                Approach enemies from behind
+                for a silent assassination.
+
+                Each clean assassination
+                instantly resets Shadow Step.
+
+                Spearton shields block frontal attacks.
+
+                Avoid torchlight and vision cones.
+            </p>
+
+            <button id="backBtn">
+                UNDERSTOOD
+            </button>
+
+        </div>
+    `;
+
+    $("backBtn").addEventListener(
+        "click",
+        showMainMenu
+    );
+}
+
+
+// ==================================================
+// STREAMLIT POSTMESSAGE SUPPORT
+// ==================================================
+
+window.addEventListener(
+    "message",
+    ev => {
+
+        const d = ev.data;
+
+        if (
+            !d ||
+            typeof d !== "object"
+        ) {
+            return;
+        }
+
+        if (
+            d.type === "shadowrath:reset"
+        ) {
+            loadLevel(levelIndex);
+        }
+
+        if (
+            d.type === "shadowrath:level" &&
+            (
+                d.level === 1 ||
+                d.level === 2
+            )
+        ) {
+            loadLevel(d.level-1);
+        }
+    }
+);
+
+
+// ==================================================
+// GAME LOOP
+// ==================================================
+
+function frame(ts) {
+
+    const now = ts/1000;
+
+    const dt = last
+        ? Math.min(
+            .033,
+            Math.max(0,now-last)
+        )
+        : 0;
+
+    last = now;
+
+    if (running && !paused) {
+        update(dt);
+    }
+
+    render(now);
+
+    requestAnimationFrame(frame);
+}
+
+
+// ==================================================
+// BOOT
+// ==================================================
+
+const boot =
+    window.SHADOWRATH_BOOT ||
+    {
+        level:1,
+        runId:0
+    };
+
+levelIndex =
+    boot.level === 2
+    ? 1
+    : 0;
+
+makeWorld(levelIndex);
+
+gameState = "intro";
+
+running = false;
+
+$("overlay").classList.remove("hidden");
+
+$("levelName").textContent =
+    levels[levelIndex].name;
+
+showMainMenu();
+
+requestAnimationFrame(frame);
+
+})();
+</script>
+
+</body>
+</html>
